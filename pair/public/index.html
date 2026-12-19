@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ice">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="ORBIT XMD PRO pairing lab. Link your WhatsApp number and get a SESSION_ID for your bot.">
+<title>ORBIT // PAIRING LAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23041018'/%3E%3Cpath d='M16 3v26M5 9.5l22 13M27 9.5l-22 13' stroke='%2366e6ff' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+
+<div id="boot" class="boot" role="status" aria-label="Booting">
+  <pre id="bootLog"></pre><button id="bootSkip" class="ghost small" type="button">skip ⏭</button>
+</div>
+
+<header class="topbar">
+  <div class="tb-left"><span class="prompt">root@orbit-lab</span><span class="dim">:~#</span> <span id="tbPath">./pair --ice</span><span class="cursor">█</span></div>
+  <nav class="tb-right" aria-label="Site controls">
+    <span class="pill"><i class="dot"></i><span id="tbState">LINKING…</span></span>
+    <button class="ghost small" id="themeBtn" type="button" aria-label="Switch colour theme">THEME: ICE</button>
+    <button class="ghost small" id="rainBtn" type="button" aria-pressed="true" aria-label="Toggle background animation">RAIN: ON</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="h1">
+    <pre class="logo" aria-hidden="true">  ___   ____   ____   ___  _____ 
+ / _ \ |  _ \ | __ ) |_ _||_   _|
+| | | || |_) ||  _ \  | |   | |  
+| |_| ||  _ &lt; | |_) | | |   | |  
+ \___/ |_| \_\|____/ |___|  |_|  </pre>
+    <h1 id="h1"><span class="glitch" data-text="PAIRING LAB">PAIRING LAB</span> <span class="dim">// ICE EDITION</span></h1>
+    <p class="lead"><span id="typed"></span><span class="cursor">█</span></p>
+    <div class="metrics" id="metrics">
+      <div><b id="mActive">0</b><small>ACTIVE LINKS</small></div>
+      <div><b id="mLinked">0</b><small>LINKED THIS RUN</small></div>
+      <div><b id="mUp">00:00:00</b><small>NODE UPTIME</small></div>
+      <div><b id="mClock">--:--:--</b><small>LOCAL TIME</small></div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="t-pair" aria-controls="p-pair" aria-selected="true" data-tab="pair">01 PAIR</button>
+    <button role="tab" id="t-how" aria-controls="p-how" aria-selected="false" tabindex="-1" data-tab="how">02 HOW IT WORKS</button>
+    <button role="tab" id="t-cmds" aria-controls="p-cmds" aria-selected="false" tabindex="-1" data-tab="cmds">03 COMMANDS</button>
+    <button role="tab" id="t-feat" aria-controls="p-feat" aria-selected="false" tabindex="-1" data-tab="feat">04 FEATURES</button>
+    <button role="tab" id="t-dep" aria-controls="p-dep" aria-selected="false" tabindex="-1" data-tab="dep">05 DEPLOY</button>
+    <button role="tab" id="t-faq" aria-controls="p-faq" aria-selected="false" tabindex="-1" data-tab="faq">06 FAQ</button>
+  </div>
+
+  <!-- ============ PAIR ============ -->
+  <section class="panel" id="p-pair" role="tabpanel" aria-labelledby="t-pair">
+    <div class="grid2">
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>pair.exe — secure link</span></div>
+        <div class="win-body">
+          <form id="pairForm" autocomplete="off" novalidate>
+            <label for="cc">TARGET NUMBER <span class="dim">(the WhatsApp you want to link)</span></label>
+            <div class="numrow">
+              <select id="cc" aria-label="Country code"></select>
+              <input id="phone" inputmode="numeric" placeholder="712 345 678" aria-describedby="phoneHint" maxlength="20">
+            </div>
+            <p class="hint" id="phoneHint">Pick the country, then type the rest of the number. Full: <b id="fullNum">+—</b></p>
+            <button class="btn" id="goBtn" type="submit"><span>[ INITIATE PAIRING ]</span></button>
+            <p class="err" id="formErr" role="alert"></p>
+          </form>
+
+          <div id="codeBox" class="codebox" hidden>
+            <div class="dim small">PAIRING CODE</div>
+            <div class="code" id="codeChars" aria-live="polite"></div>
+            <div class="bar"><i id="barFill"></i></div>
+            <div class="row"><span class="small dim">EXPIRES IN <b id="cdown">--</b>s</span><button class="ghost small" type="button" id="copyCode">COPY CODE</button></div>
+            <ol class="steps">
+              <li>Open <b>WhatsApp</b> on that phone</li>
+              <li><b>Settings → Linked devices → Link a device</b></li>
+              <li>Tap <b>Link with phone number instead</b></li>
+              <li>Type the code above</li>
+            </ol>
+          </div>
+
+          <div id="doneBox" class="donebox" hidden>
+            <div class="ok">✔ LINK ESTABLISHED</div>
+            <p class="small dim" id="doneNote"></p>
+            <label for="sessionOut">SESSION_ID</label>
+            <div class="session"><textarea id="sessionOut" readonly rows="4" spellcheck="false" class="blur"></textarea></div>
+            <div class="row">
+              <button class="ghost small" type="button" id="revealBtn">👁 REVEAL</button>
+              <button class="ghost small" type="button" id="copySession">COPY</button>
+              <button class="ghost small" type="button" id="dlSession">DOWNLOAD .TXT</button>
+            </div>
+            <p class="warn small">⚠ This is full access to the account. Paste it only into <b>your own</b> host's <code>SESSION_ID</code> variable. Never give it to anyone.</p>
+            <button class="btn alt" id="againBtn" type="button"><span>[ NEW SESSION ]</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="win">
+        <div class="win-bar"><i></i><i></i><i></i><span>live terminal — /var/log/orbit</span></div>
+        <div class="win-body term" id="term" aria-live="polite" aria-label="Activity log"></div>
+        <div class="shield">
+          <div class="small"><b>🛡 SECURITY BRIEF</b></div>
+          <ul class="small">
+            <li>Nothing is stored in a database. Credentials sit in temp memory and are wiped after you copy the SESSION_ID (or in <span id="wipeMin">5</span> min).</li>
+            <li>Your number is never written to the logs in full.</li>
+            <li>Only trust a pairing site you run yourself. <b>This one is yours.</b></li>
+            <li>Use a spare number. Automation can get numbers banned.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW ============ -->
+  <section class="panel" id="p-how" role="tabpanel" aria-labelledby="t-how" hidden>
+    <div class="flow">
+      <article><span class="n">01</span><h3>ENTER NUMBER</h3><p>Type the WhatsApp number you want the bot to live on, with country code.</p></article>
+      <article><span class="n">02</span><h3>GET CODE</h3><p>The lab asks WhatsApp for an 8-character pairing code. No QR scanning needed.</p></article>
+      <article><span class="n">03</span><h3>LINK PHONE</h3><p>Enter the code under <i>Linked devices → Link with phone number</i>.</p></article>
+      <article><span class="n">04</span><h3>COPY SESSION</h3><p>You get a <code>SESSION_ID</code> here and in your own WhatsApp chat.</p></article>
+      <article><span class="n">05</span><h3>DEPLOY</h3><p>Paste it in your host's env vars, start the bot, send <code>.menu</code>. ❄</p></article>
+    </div>
+    <pre class="diagram" aria-label="Flow diagram">  YOU ──number──▶ [ PAIRING LAB ] ──request──▶ [ WHATSAPP ]
+   ▲                    │                              │
+   │◀──── 8-char code ──┘                              │
+   │                                                   │
+  PHONE ───────────── enter code ─────────────────────▶│
+   │                                                   │
+   └◀── SESSION_ID (screen + your chat) ◀── creds ────┘
+                          │
+                   wiped from memory</pre>
+  </section>
+
+  <!-- ============ COMMANDS ============ -->
+  <section class="panel" id="p-cmds" role="tabpanel" aria-labelledby="t-cmds" hidden>
+    <div class="cmd-tools">
+      <input id="cmdSearch" type="search" placeholder="grep commands…" aria-label="Search commands">
+      <div class="chips" id="cmdChips" role="group" aria-label="Filter by section"></div>
+    </div>
+    <div id="cmdGrid" class="cmdgrid"></div>
+    <p class="small dim" id="cmdCount"></p>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="panel" id="p-feat" role="tabpanel" aria-labelledby="t-feat" hidden>
+    <div class="feat" id="featGrid"></div>
+  </section>
+
+  <!-- ============ DEPLOY ============ -->
+  <section class="panel" id="p-dep" role="tabpanel" aria-labelledby="t-dep" hidden>
+    <div class="grid2">
+      <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>env.txt</span></div><div class="win-body">
+        <p class="small dim">Set these on your host, then start with <code>npm start</code>:</p>
+        <pre class="code-block" id="envBlock">SESSION_ID=ORBIT~paste-your-session-here
+OWNER_NUMBER=254700000000
+BOT_NAME=ORBIT XMD PRO
+PREFIX=.
+MODE=public
+AI_API_KEY=optional</pre>
+        <button class="ghost small" type="button" data-copy="envBlock">COPY</button>
+      </div></div>
+      <div class="win"><div class="win-bar"><i></i><i></i><i></i><span>docker</span></div><div class="win-body">
+        <pre class="code-block" id="dockBlock">docker build -t orbit-xmd-pro .
+docker run -d --name orbit --restart unless-stopped \
+  --env-file .env -p 3000:3000 orbit-xmd-pro</pre>
+        <button class="ghost small" type="button" data-copy="dockBlock">COPY</button>
+      </div></div>
+    </div>
+    <div class="hosts">
+      <div class="host"><b>RAILWAY</b><span>Node 20+ · start: <code>npm start</code></span></div>
+      <div class="host"><b>RENDER</b><span>Background worker or always-on web service</span></div>
+      <div class="host"><b>KOYEB</b><span>Always-on instance, add env vars</span></div>
+      <div class="host"><b>VPS + PM2</b><span><code>pm2 start ecosystem.config.cjs</code></span></div>
+    </div>
+    <p class="warn small">⚠ Run only <b>one</b> copy per session. Two copies kick each other offline.</p>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="panel" id="p-faq" role="tabpanel" aria-labelledby="t-faq" hidden>
+    <details open><summary>Is my session stored anywhere?</summary><p>No database and no disk logs. Credentials are held in a temporary folder and memory while linking, then deleted when you press done, copy, or after a few minutes.</p></details>
+    <details><summary>The code says invalid or expired</summary><p>Codes last about two minutes. Start again for a fresh one, and make sure you type it on the phone whose number you entered.</p></details>
+    <details><summary>Can I use my main number?</summary><p>You can, but a spare number is safer. Unofficial clients can be restricted if they spam or mass-message.</p></details>
+    <details><summary>Do I need to keep this page open?</summary><p>Yes, until the SESSION_ID appears. It is also sent to your own WhatsApp chat so you never lose it.</p></details>
+    <details><summary>I lost my SESSION_ID</summary><p>Remove the linked device on your phone (Settings → Linked devices) and pair again to get a new one.</p></details>
+    <details><summary>Bot logged out after deploy</summary><p>Usually two copies are running with the same session. Stop the extra one, then redeploy.</p></details>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>ORBIT XMD PRO · ice edition</span>
+  <span class="dim">Unofficial tool. Not affiliated with or endorsed by WhatsApp or Meta.</span>
+</footer>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

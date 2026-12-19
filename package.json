@@ -1,0 +1,27 @@
+{
+  "name": "orbit-xmd-pro",
+  "version": "1.0.0",
+  "description": "ORBIT XMD PRO - production-ready WhatsApp bot (Baileys 7): session restore, AI chat, group tools, media downloads",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "doctor": "node scripts/doctor.js",
+    "session": "node scripts/session.js",
+    "pair": "node pair/index.js",
+    "pair:build": "node scripts/gen-commands.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.2.4",
+    "dotenv": "^16.4.5",
+    "ffmpeg-static": "^5.2.0",
+    "node-cache": "^5.1.2",
+    "pino": "^9.5.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
