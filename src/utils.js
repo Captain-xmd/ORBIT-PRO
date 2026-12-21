@@ -45,3 +45,13 @@ export function safeUrl(input) {
   } catch { return null; }
 }
 export const findUrl = (text) => (text.match(/https?:\/\/[^\s]+/i) || [])[0] || null;
+
+/** Mentioned users or the author of a quoted message in a WhatsApp command. */
+export function getTargets(msg) {
+  const m = unwrap(msg?.message ?? {});
+  const content = m.extendedTextMessage || m.imageMessage || m.videoMessage || m.documentMessage || {};
+  const info = content.contextInfo || {};
+  const targets = [...(info.mentionedJid || [])];
+  if (!targets.length && info.participant) targets.push(info.participant);
+  return [...new Set(targets)];
+}

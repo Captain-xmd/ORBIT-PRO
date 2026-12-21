@@ -91,6 +91,8 @@ export async function handleMessage(sock, msg) {
 
   const ctx = {
     sock, msg, jid, isGroup, meta, sender, senderNum, pushName: msg.pushName || "", fromMe,
+    botName: config.botName, owners: config.ownerNumbers, args: [], text: "",
+    group: async () => ({ meta: meta || await getMeta(sock, jid), isAdmin, isBotAdmin }),
     isOwner, isAdmin, isBotAdmin, content, type, quoted, mentioned, config, db, prefix, commandList,
     reply: (t, o = {}) => sock.sendMessage(jid, { text: t, ...o }, { quoted: msg }),
     send: (c, o = {}) => sock.sendMessage(jid, c, { quoted: msg, ...o }),
@@ -115,10 +117,10 @@ export async function handleMessage(sock, msg) {
     const cmd = commands.get((name || "").toLowerCase());
     if (!cmd) return;
     if (!isOwner && rateLimited(senderNum)) return;
-    if (cmd.owner && !isOwner) return ctx.reply("🔒 This command is for the bot owner only.");
-    if (cmd.group && !isGroup) return ctx.reply("👥 This command only works in groups.");
-    if (cmd.admin && !(isAdmin || isOwner)) return ctx.reply("🛡️ Only group admins can use this.");
-    if (cmd.botAdmin && !isBotAdmin) return ctx.reply("⚠️ Make me a group admin first, then try again.");
+    if ((cmd.owner || cmd.ownerOnly) && !isOwner) return ctx.reply("🔒 This command is for the bot owner only.");
+    if ((cmd.group || cmd.groupOnly || cmd.adminOnly) && !isGroup) return ctx.reply("👥 This command only works in groups.");
+    if ((cmd.admin || cmd.adminOnly) && !(isAdmin || isOwner)) return ctx.reply("🛡️ Only group admins can use this.");
+    if ((cmd.botAdmin || cmd.needsBotAdmin) && !isBotAdmin) return ctx.reply("⚠️ Make me a group admin first, then try again.");
     Object.assign(ctx, { cmd: cmd.name, args, text: args.join(" ") });
     if (setting("autoTyping")) ctx.typing();
     try { await cmd.run(ctx); }

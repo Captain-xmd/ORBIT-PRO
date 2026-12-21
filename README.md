@@ -76,6 +76,7 @@ Highlights:
 - **Media:** `.play <song>`, `.ytmp3 <link>`, `.video <name or link>`, `.dl <link>`
 - **Tools:** `.sticker`, `.weather <city>`, `.calc 2+2`
 - **Group (admins):** `.tagall`, `.hidetag`, `.kick`, `.add`, `.promote`, `.demote`, `.mute`/`.unmute`, `.antilink off|delete|kick`, `.welcome on|off`, `.link`, `.del`
+- **Extra commands:** `.alive`, `.ping`, `.time`, `.id`, `.owner`, `.calc`, `.dice`, `.flip`, `.quote`, `.joke`, `.say`, `.groupinfo`, `.link`, `.tagall`, `.hidetag`, `.promote`, `.demote`, `.kick`.
 - **Owner:** `.mode`, `.ban`/`.unban`, `.block`, `.addreply trigger | response`, `.replies`, `.autoread on|off`, `.anticall on|off`, `.join`, `.leave`, `.restart`
 
 Auto-replies: `.addreply price | Hi {name}, prices start at $5` - the bot answers whenever someone says "price".
@@ -149,3 +150,8 @@ pair/               pairing website (server.js, index.js, public/)
 assets/orbit-menu.jpg  the picture
 scripts/            doctor, session, gen-commands
 ```
+
+
+### Added commands from the supplied `src.zip`
+
+The ORBIT PRO build now includes 18 additional commands: `alive`, `calc`, `dice`, `flip`, `quote`, `joke`, `say`, `ping`, `owner`, `id`, `groupinfo`, `link`, `tagall`, `hidetag`, `promote`, `demote`, `kick`, and `time`. Group-management actions require the sender to be a group admin (or bot owner) and require the bot to be a group admin where WhatsApp requires it.
