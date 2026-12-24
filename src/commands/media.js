@@ -35,7 +35,9 @@ async function resolve(c, allowSearch) {
     return { url: ok };
   }
   if (!allowSearch || !raw) return null;
-  const hit = await search(raw).catch((e) => { c.reply(`❌ Search failed: ${e.message}`); return null; });
+  let hit;
+  try { hit = await search(raw); }
+  catch (e) { await c.reply(`❌ Search failed: ${e.message}`); return null; }
   if (!hit) await c.reply("❌ I couldn't find anything for that.");
   return hit ? { url: hit.url, meta: hit } : null;
 }

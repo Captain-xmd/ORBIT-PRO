@@ -6,7 +6,7 @@ import { oneShot, aiEnabled } from "../src/ai.js";
 
 const ok = (m) => console.log("  ✅", m), bad = (m) => console.log("  ❌", m), warn = (m) => console.log("  ⚠️ ", m);
 console.log(`\n${config.botName} doctor\n`);
-Number(process.versions.node.split(".")[0]) >= 20 ? ok(`Node ${process.version}`) : bad(`Node ${process.version} (need 20+)`);
+Number(process.versions.node.split(".")[0]) >= 22 ? ok(`Node ${process.version}`) : bad(`Node ${process.version} (need 22+)`);
 const { errors, warnings } = validateConfig();
 errors.forEach(bad); warnings.forEach(warn);
 config.sessionId ? ok("SESSION_ID set") : config.pairingNumber ? ok("PAIRING_NUMBER set") : warn("Login will use a QR code");

@@ -117,7 +117,7 @@ pm2 start ecosystem.config.cjs && pm2 save && pm2 startup
 ```
 
 **Railway / Render / Koyeb / Heroku / panels**
-- Start command: `npm start` (a `Procfile` is included). Node 20+.
+- Start command: `npm start` (a `Procfile` is included). Node 22+.
 - Paste your `.env` values into the host's environment variables, including `SESSION_ID`.
 - If the host has persistent disk/volume, mount it at `auth/` and `data/` so settings survive.
 - Free tiers that sleep when idle will disconnect the bot. Use an always-on plan.

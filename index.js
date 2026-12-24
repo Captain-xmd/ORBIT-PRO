@@ -1,8 +1,8 @@
 import { config, validateConfig } from "./src/config.js";
 import { log } from "./src/logger.js";
 
-if (Number(process.versions.node.split(".")[0]) < 20) {
-  console.error("ORBIT XMD PRO needs Node.js 20 or newer. Current:", process.version);
+if (Number(process.versions.node.split(".")[0]) < 22) {
+  console.error("ORBIT XMD PRO needs Node.js 22 or newer. Current:", process.version);
   process.exit(1);
 }
 
